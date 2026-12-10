@@ -46,3 +46,8 @@ output "openvpnas_credentials" {
     admin_password = local.admin_password
   }
 }
+
+output "marketplace_terms_managed" {
+  description = "Marketplace plans (publisher/offer/plan) whose terms this stack accepted. terraform destroy cancels these terms for the whole subscription. Empty when the terms were already accepted or accept_marketplace_terms is false"
+  value       = sort(keys(azurerm_marketplace_agreement.access_server))
+}

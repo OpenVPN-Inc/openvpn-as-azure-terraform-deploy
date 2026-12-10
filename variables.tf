@@ -51,10 +51,49 @@ variable "subnet_address_prefix" {
   default     = "10.10.1.0/24"
 }
 
-variable "vm_size" {
-  description = "Access Server virtual machine size"
+variable "deployment_type" {
+  description = "How to deploy Access Server. ubuntu: Canonical Ubuntu image plus the install script. byol: OpenVPN Azure Marketplace image, bring your own license (activation key). tiered: OpenVPN Azure Marketplace image with hourly billing by the number of connections"
   type        = string
-  default     = "Standard_D2als_v7"
+  default     = "ubuntu"
+
+  validation {
+    condition     = contains(["ubuntu", "byol", "tiered"], var.deployment_type)
+    error_message = "deployment_type must be ubuntu, byol, or tiered."
+  }
+}
+
+variable "image_variant" {
+  description = "Marketplace image variant (used only for byol and tiered). gen1: x64 Generation 1 (byol only). gen2: x64 Generation 2. arm64: ARM64. The vm_size must match the variant"
+  type        = string
+  default     = "gen2"
+
+  validation {
+    condition     = contains(["gen1", "gen2", "arm64"], var.image_variant)
+    error_message = "image_variant must be gen1, gen2, or arm64."
+  }
+}
+
+variable "tiered_connections" {
+  description = "Number of connections of the tiered marketplace plan (used only when deployment_type is tiered)"
+  type        = number
+  default     = 10
+
+  validation {
+    condition     = contains([5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 100, 125, 150, 200, 250, 300, 350, 400, 500, 750], var.tiered_connections)
+    error_message = "tiered_connections must be one of 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 100, 125, 150, 200, 250, 300, 350, 400, 500, 750."
+  }
+}
+
+variable "accept_marketplace_terms" {
+  description = "Whether Terraform accepts the Azure Marketplace terms of the image (byol and tiered only). The acceptance is for the whole subscription. Terms that are already accepted are left alone. Terms that Terraform accepts here are cancelled on terraform destroy. If false, accept the terms once yourself with az vm image terms accept"
+  type        = bool
+  default     = false
+}
+
+variable "vm_size" {
+  description = "Access Server virtual machine size. It must match the image. If null, the default for the image is used: Standard_D2als_v6 for ubuntu and gen2, Standard_D2s_v3 for gen1, and Standard_D2pls_v6 for arm64. Not every size is available in every region"
+  type        = string
+  default     = null
 }
 
 variable "os_disk_type" {
@@ -175,21 +214,32 @@ variable "admin_password" {
 }
 
 variable "activation_key" {
-  description = "OpenVPN Access Server activation key (subscription license). If null or empty, the license line is not added and Access Server starts without a key"
+  description = "OpenVPN Access Server activation key (subscription license), used for ubuntu and byol. If null or empty, the license line is not added and Access Server starts without a key. Not used for tiered"
   type        = string
   default     = null
   sensitive   = true
 
   validation {
-    condition     = var.activation_key == null || can(regex("^[A-Za-z0-9_.-]*$", var.activation_key))
-    error_message = "activation_key must contain only letters, digits, and the symbols _ . -"
+    condition     = var.activation_key == null || can(regex("^[A-Za-z0-9_.+/=-]*$", var.activation_key))
+    error_message = "activation_key must contain only letters, digits, and the symbols _ . - + / = (base64 keys are allowed). No spaces, quotes or new lines"
   }
 }
 
 variable "as_version" {
-  description = "OpenVPN Access Server version to install"
+  description = "OpenVPN Access Server version to install on ubuntu. For byol and tiered it is the default for marketplace_image_version"
   type        = string
   default     = "3.2.4"
+}
+
+variable "marketplace_image_version" {
+  description = "Version of the Azure Marketplace image (byol and tiered). If null, as_version is used. Set it when the image version is not the same as the Access Server version. latest is also allowed"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.marketplace_image_version == null || can(regex("^(latest|[0-9]+\\.[0-9]+\\.[0-9]+)$", var.marketplace_image_version))
+    error_message = "marketplace_image_version must be latest or use the format 3.x.x"
+  }
 }
 
 variable "assign_public_ip" {

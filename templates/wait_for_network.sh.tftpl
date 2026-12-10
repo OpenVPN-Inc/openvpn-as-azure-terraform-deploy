@@ -1,0 +1,13 @@
+# Wait up to 5 minutes for the network. Azure can need a few minutes after boot.
+# - outbound internet: www.microsoft.com, the host of the Azure license check
+%{ if public_ip != "" ~}
+# - Azure metadata (IMDS) shows the public IP. A Standard SKU public IP is only in the loadbalancer metadata
+for i in $(seq 1 60); do
+  curl -s -o /dev/null -m 5 http://www.microsoft.com &&
+    curl -s -m 5 -H Metadata:true "http://169.254.169.254/metadata/loadbalancer?api-version=2020-10-01" | grep -qF '"${public_ip}"' &&
+    break
+  sleep 5
+done
+%{ else ~}
+for i in $(seq 1 60); do curl -s -o /dev/null -m 5 http://www.microsoft.com && break; sleep 5; done
+%{ endif ~}

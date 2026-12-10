@@ -1,0 +1,20 @@
+#!/bin/bash
+${wait_for_network}echo unattended-upgrades unattended-upgrades/enable_auto_updates boolean true | debconf-set-selections
+dpkg-reconfigure -f noninteractive unattended-upgrades
+OVPN_INIT_MANUAL=true bash <(curl -fsS https://packages.openvpn.net/as/install.sh) --as-version=${as_version} --yes
+ovpn-init --azure --batch --force
+apt-mark hold openvpn-as
+. /usr/local/openvpn_as/etc/VERSION
+echo "OpenVPN Access Server Appliance $AS_VERSION \n \l" > /etc/issue
+cat > /etc/update-motd.d/00-header <<HEADER
+#!/bin/sh
+echo "Welcome to OpenVPN Access Server Appliance $AS_VERSION"
+HEADER
+%{ if lets_encrypt != "" }
+${lets_encrypt}%{ endif }
+exit 0
+%{ if license != "" ~}
+license=${license}
+%{ endif ~}
+admin_user=${admin_username}
+admin_pw=${admin_password}

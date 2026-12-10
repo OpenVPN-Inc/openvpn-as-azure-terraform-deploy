@@ -1,0 +1,7 @@
+PUBLIC_IP=${public_ip}
+for i in $(seq 1 90); do sacli status 2>/dev/null | grep -q '"api": "on"' && break; sleep 2; done
+sacli --key "acme.ip_addresses.0" --value "$PUBLIC_IP" ConfigPut
+sacli --key "acme.cert_profile" --value "shortlived" ConfigPut
+sacli start
+echo y | sacli AcmeRegisterAccount
+sacli AcmeRequestCertificate

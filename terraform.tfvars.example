@@ -3,13 +3,39 @@
 
 # subscription_id   = "00000000-0000-0000-0000-000000000000"  # or set ARM_SUBSCRIPTION_ID
 location          = "eastus"
-vm_size           = "Standard_D2als_v7" # x64 only. This size is not available in every region
+# vm_size         = "Standard_D2als_v6" # Optional. The default matches the image (see README, Deployment Types)
 ssh_allowed_cidrs = ["203.0.113.10/32"]  # Restrict SSH to your trusted IP addresses
+
+# Deployment type: keep ONE of the three blocks below and comment out the others.
+# name_prefix starts every resource name (<prefix>-rg, <prefix>-vm, ...). Default: openvpn-as.
+# Lowercase letters, digits and hyphens, max 40 characters. Use a different prefix for each server.
+
+# 1. ubuntu (default): Ubuntu 26.04 from Canonical, Access Server is installed by the user data script
+name_prefix     = "ovpn-ubuntu"
+deployment_type = "ubuntu"
+as_version      = "3.2.4"
+# activation_key = "SUBSCR-..."  # Optional. Without it, Access Server starts unlicensed
+
+# 2. byol: Marketplace image, bring your own license
+# Terms: az vm image terms accept --publisher openvpn --offer openvpnas --plan openvpnas-gen2
+# name_prefix              = "ovpn-byol"
+# deployment_type          = "byol"
+# image_variant            = "gen2"  # gen1, gen2, or arm64 (use a matching vm_size)
+# accept_marketplace_terms = false   # true: Terraform accepts the terms (subscription wide, see README)
+# activation_key           = "SUBSCR-..."  # Optional. Better: set the environment variable TF_VAR_activation_key
+
+# 3. tiered: Marketplace image, hourly billing by the number of connections. No activation_key
+# Terms: az vm image terms accept --publisher openvpn --offer openvpn-as-tiered --plan 5-connections
+# name_prefix              = "ovpn-tiered"
+# deployment_type          = "tiered"
+# image_variant            = "gen2"  # gen2 or arm64 (use a matching vm_size)
+# tiered_connections       = 5       # 5 to 750 connections
+# accept_marketplace_terms = false   # true: Terraform accepts the terms (subscription wide, see README)
 
 # Source ranges for the other ports (default: open to the internet)
 # admin_ui_allowed_cidrs = ["203.0.113.10/32"]  # TCP 943, Admin Web UI
-# https_allowed_cidrs    = ["0.0.0.0/0"]       # TCP 443
-# vpn_allowed_cidrs      = ["0.0.0.0/0"]       # UDP 1194
+# https_allowed_cidrs    = ["0.0.0.0/0"]        # TCP 443. If you restrict it, Let's Encrypt may fail
+# vpn_allowed_cidrs      = ["0.0.0.0/0"]        # UDP 1194
 
 # SSH key: you must set exactly one of the three options below (remove the # on one line)
 # 1. Generate a key pair. Get the private key with: terraform output -raw ssh_private_key > key.pem
@@ -20,11 +46,13 @@ ssh_allowed_cidrs = ["203.0.113.10/32"]  # Restrict SSH to your trusted IP addre
 # existing_ssh_key_name                = "my-ssh-key"
 # existing_ssh_key_resource_group_name = "my-existing-rg"  # default: the resource group of this deployment
 
+# OS user for SSH, not the Access Server admin (default: azureuser). Not allowed: admin, administrator, root, guest, test, user, ubuntu
+# vm_admin_username = "azureuser"
+
 # Use an existing subnet instead of creating a new network (optional)
 # subnet_id             = "/subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.Network/virtualNetworks/<vnet>/subnets/<subnet>"
 # create_resource_group = false
 # resource_group_name   = "my-existing-rg"  # default: <name_prefix>-rg
 
-admin_username = "openvpn" # Access Server admin user, not the SSH user (see vm_admin_username)
-# admin_password = "<at least 12 characters>"  # If not set, a random password is generated. Show it with: terraform output -json openvpnas_user
-# activation_key = "SUBSCR-..."                # If not set, no license line is added
+# admin_username = "openvpn" # Access Server admin user, not the SSH user (see vm_admin_username)
+# admin_password = "<at least 12 characters>"  # If not set, a random password is generated. Show it with: terraform output -json openvpnas_credentials
