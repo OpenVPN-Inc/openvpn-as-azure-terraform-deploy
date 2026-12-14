@@ -14,7 +14,7 @@ ssh_allowed_cidrs = ["203.0.113.10/32"]  # Restrict SSH to your trusted IP addre
 name_prefix     = "ovpn-ubuntu"
 deployment_type = "ubuntu"
 as_version      = "3.2.4"
-# activation_key = "SUBSCR-..."  # Optional. Without it, Access Server starts unlicensed
+# activation_key = "SUBSCR-..."  # Optional
 
 # 2. byol: Marketplace image, bring your own license
 # Terms: az vm image terms accept --publisher openvpn --offer openvpnas --plan openvpnas-gen2

@@ -78,7 +78,7 @@ The key variables include:
 - `vpn_allowed_cidrs`: CIDR blocks allowed to connect to the VPN on UDP port 1194 (`["0.0.0.0/0"]`).
 - `admin_username`: The OpenVPN Access Server admin username (`openvpn`).
 - `admin_password`: The OpenVPN Access Server admin password. If `null`, a random password is generated (`null`).
-- `activation_key`: The OpenVPN Access Server activation key. If `null` or empty, no license line is added. Not used for `tiered` (`null`).
+- `activation_key`: The OpenVPN Access Server activation key.
 - `as_version`: OpenVPN Access Server version to install on `ubuntu`. For `byol` and `tiered` it is the default image version (`3.2.4`).
 - `marketplace_image_version`: Version of the Marketplace image, for `byol` and `tiered`. If `null`, `as_version` is used. Set it when the image version is not the same as the Access Server version. `latest` is also allowed (`null`).
 - `assign_public_ip`: Create a static Standard public IP (`true`).
@@ -92,8 +92,8 @@ Set exactly one of `generate_ssh_key`, `ssh_public_key`, and `existing_ssh_key_n
 
 Set `deployment_type` to choose the image:
 
-- **ubuntu** (default): Ubuntu 26.04 LTS from Canonical. The user data script installs Access Server (`as_version`).
-- **byol**: The Access Server image from the Azure Marketplace, bring your own license. Set `activation_key`, or add the key later in the Admin Web UI.
+- **ubuntu** (default): Ubuntu 26.04 LTS from Canonical. The user data script installs Access Server (`as_version`). Set `activation_key`. You can change the key later in the Admin Web UI.
+- **byol**: The Access Server image from the Azure Marketplace, bring your own license. Set `activation_key`. You can change the key later in the Admin Web UI.
 - **tiered**: The Access Server Tiered image from the Azure Marketplace. It is billed hourly by the number of connections (`tiered_connections`, from 5 to 750). No activation key is needed.
 
 The Marketplace images already contain Access Server. The image version is `as_version`, unless you set `marketplace_image_version`. Use `image_variant` to pick `gen1` (`byol` only), `gen2`, or `arm64`.

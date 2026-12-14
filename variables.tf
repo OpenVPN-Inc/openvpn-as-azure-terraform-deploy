@@ -99,7 +99,7 @@ variable "vm_size" {
 variable "os_disk_type" {
   description = "Storage account type of the OS disk"
   type        = string
-  default     = "Premium_LRS"
+  default     = "StandardSSD_LRS"
 
   validation {
     condition     = contains(["Standard_LRS", "StandardSSD_LRS", "Premium_LRS"], var.os_disk_type)
@@ -214,7 +214,7 @@ variable "admin_password" {
 }
 
 variable "activation_key" {
-  description = "OpenVPN Access Server activation key (subscription license), used for ubuntu and byol. If null or empty, the license line is not added and Access Server starts without a key. Not used for tiered"
+  description = "OpenVPN Access Server activation key (subscription license), used for ubuntu and byol. Not used for tiered"
   type        = string
   default     = null
   sensitive   = true

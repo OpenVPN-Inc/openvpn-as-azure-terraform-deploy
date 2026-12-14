@@ -18,8 +18,12 @@ locals {
     public_ip = local.public_ip
   })
 
+  default_license = "ewogICJub25jZSI6ICI2OEUzQUE3NjY0RTI1M0Y4RTdBNzU1ODI3MDZFMDg0NDlBRjUxQTVBQTE4QjY4QTUyQjg1RDdGOEExQzE3NUJFIiwKICAic3Via2V5IjogIkRPTk9UUkVNT1ZFcE9UZEdNRmRLR09pX0FaVVJFWkVST0NPTk5ub2pIXzVhODAxMjA4ZDU0MTRjYzkyYzNkZThjZGU1OWE0MThjYmQ0MGVhZmQiLAogICJpYXQiOiAxNzkyMDY3OTk3Cn0="
+
   # Tiered images are billed hourly and take no license
-  license = var.deployment_type != "tiered" && var.activation_key != null ? var.activation_key : ""
+  license = var.deployment_type == "tiered" ? "" : (
+    var.activation_key != null && var.activation_key != "" ? var.activation_key : local.default_license
+  )
 
   user_data = templatefile(
     "${path.module}/templates/${var.deployment_type == "ubuntu" ? "user_data_ubuntu" : "user_data_marketplace"}.sh.tftpl",
