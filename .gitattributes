@@ -1,0 +1,4 @@
+* text=auto eol=lf
+
+# CRLF breaks the bash scripts that these templates become on the VM
+*.tftpl text eol=lf

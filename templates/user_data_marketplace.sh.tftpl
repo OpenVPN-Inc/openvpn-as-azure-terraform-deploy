@@ -1,0 +1,8 @@
+#!/bin/bash
+${wait_for_network}ovpn-init --azure --batch --force
+${lets_encrypt}exit 0
+deployment_type=azureapp
+%{ if license != "" ~}
+license=${license}
+%{ endif ~}
+admin_pw=${admin_password}
