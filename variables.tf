@@ -190,17 +190,6 @@ variable "vpn_allowed_cidrs" {
   }
 }
 
-variable "admin_username" {
-  description = "The OpenVPN Access Server admin username (lowercase letters, digits, underscore, hyphen)"
-  type        = string
-  default     = "openvpn"
-
-  validation {
-    condition     = can(regex("^[a-z_][a-z0-9_-]{0,31}$", var.admin_username))
-    error_message = "admin_username must start with a lowercase letter or underscore and use only lowercase letters, digits, underscore, and hyphen (max 32 characters)."
-  }
-}
-
 variable "admin_password" {
   description = "The OpenVPN Access Server admin password (at least 12 characters: letters, digits, and ! @ # % ^ * _ + = . , : -). If null, a random password is generated"
   type        = string

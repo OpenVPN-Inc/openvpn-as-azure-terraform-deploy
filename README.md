@@ -48,7 +48,7 @@ cp terraform.tfvars.example terraform.tfvars   # edit the values
 terraform init
 terraform plan
 terraform apply
-terraform output -json openvpnas_credentials          # show the admin credentials
+terraform output -raw admin_password        # show the admin password
 ```
 
 To remove all resources, run `terraform destroy`.
@@ -76,8 +76,7 @@ The key variables include:
 - `admin_ui_allowed_cidrs`: CIDR blocks allowed to reach the Web UI on port 943 (`["0.0.0.0/0"]`).
 - `https_allowed_cidrs`: CIDR blocks allowed to reach TCP port 443 (`["0.0.0.0/0"]`).
 - `vpn_allowed_cidrs`: CIDR blocks allowed to connect to the VPN on UDP port 1194 (`["0.0.0.0/0"]`).
-- `admin_username`: The OpenVPN Access Server admin username (`openvpn`).
-- `admin_password`: The OpenVPN Access Server admin password. If `null`, a random password is generated (`null`).
+- `admin_password`: The password of the OpenVPN Access Server admin user. The user name is always `openvpn`. If `null`, a random password is generated (`null`).
 - `activation_key`: The OpenVPN Access Server activation key.
 - `as_version`: OpenVPN Access Server version to install on `ubuntu`. For `byol` and `tiered` it is the default image version (`3.2.4`).
 - `marketplace_image_version`: Version of the Marketplace image, for `byol` and `tiered`. If `null`, `as_version` is used. Set it when the image version is not the same as the Access Server version. `latest` is also allowed (`null`).
@@ -117,7 +116,7 @@ Azure can change some inputs only by replacing the VM, and a new VM loses the se
 
 - the image inputs: `deployment_type`, `image_variant`, `tiered_connections`, `as_version`, `marketplace_image_version`
 - the SSH inputs: `ssh_public_key`, `generate_ssh_key`, `existing_ssh_key_name`, `vm_admin_username`
-- the first boot inputs: `admin_username`, `admin_password`, `activation_key`, `enable_lets_encrypt`. Access Server reads these only at the first boot, so change them in the Admin Web UI.
+- the first boot inputs: `admin_password`, `activation_key`, `enable_lets_encrypt`. Access Server reads these only at the first boot, so change them in the Admin Web UI.
 
 To replace the VM on purpose, back up the Access Server configuration first, then run:
 

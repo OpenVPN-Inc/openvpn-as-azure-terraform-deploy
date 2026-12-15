@@ -32,7 +32,6 @@ locals {
       wait_for_network = local.wait_for_network
       lets_encrypt     = local.lets_encrypt
       license          = local.license
-      admin_username   = var.admin_username
       admin_password   = local.admin_password
     }
   )

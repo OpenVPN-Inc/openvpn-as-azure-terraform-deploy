@@ -38,13 +38,15 @@ output "ssh_private_key" {
   value       = var.generate_ssh_key ? tls_private_key.access_server[0].private_key_openssh : null
 }
 
-output "openvpnas_credentials" {
-  description = "OpenVPN Access Server Admin Credentials"
+output "admin_user" {
+  description = "OpenVPN Access Server admin username"
+  value       = "openvpn"
+}
+
+output "admin_password" {
+  description = "OpenVPN Access Server admin password"
   sensitive   = true
-  value = {
-    admin_account  = var.admin_username
-    admin_password = local.admin_password
-  }
+  value       = local.admin_password
 }
 
 output "marketplace_terms_managed" {

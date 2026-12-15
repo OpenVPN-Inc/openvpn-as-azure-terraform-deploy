@@ -107,7 +107,6 @@ locals {
       var.ssh_public_key != null ? sha256(trimspace(var.ssh_public_key)) :
       "existing:${coalesce(var.existing_ssh_key_resource_group_name, "-")}/${coalesce(var.existing_ssh_key_name, "-")}"
     )
-    admin_username      = var.admin_username
     admin_password      = var.admin_password == null ? "generated" : sha256(var.admin_password)
     activation_key      = local.license == "" ? "none" : sha256(local.license)
     enable_lets_encrypt = tostring(var.enable_lets_encrypt)
@@ -135,7 +134,7 @@ check "running_server_drift" {
       These inputs changed after the Access Server VM was created and are NOT applied to the running server: ${join(", ", nonsensitive([for k, v in local.first_boot_settings : k if try(terraform_data.deployed.input[k], v) != v]))}.
       deployment_type, image, as_version, vm_admin_username and ssh_key can be changed only by creating a new VM. The new VM gets a new Access Server: the settings, users and certificates of the old one are lost (the public IP stays). Back up the configuration first, then run:
         terraform apply -replace='azurerm_linux_virtual_machine.access_server'
-      admin_username, admin_password, activation_key and enable_lets_encrypt are read at first boot only. Change them in the Admin Web UI instead, or change the input back to remove this warning.%{if var.accept_marketplace_terms}
+      admin_password, activation_key and enable_lets_encrypt are read at first boot only. Change them in the Admin Web UI instead, or change the input back to remove this warning.%{if var.accept_marketplace_terms}
       accept_marketplace_terms is true: a change of the image is applied to the Marketplace terms at once. Terraform accepts the terms of the new image and cancels the old terms it owns, although this VM still uses the old image. To keep the old terms, run terraform state rm 'terraform_data.accepted_before' 'azurerm_marketplace_agreement.access_server' before you apply.%{endif}
     EOT
   }

@@ -54,5 +54,5 @@ as_version      = "3.2.4"
 # create_resource_group = false
 # resource_group_name   = "my-existing-rg"  # default: <name_prefix>-rg
 
-# admin_username = "openvpn" # Access Server admin user, not the SSH user (see vm_admin_username)
-# admin_password = "<at least 12 characters>"  # If not set, a random password is generated. Show it with: terraform output -json openvpnas_credentials
+# The Access Server admin user is always "openvpn" (not the SSH user, see vm_admin_username)
+# admin_password = "<at least 12 characters>"  # If not set, a random password is generated. Show it with: terraform output -raw admin_password
